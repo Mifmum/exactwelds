@@ -1,10 +1,15 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
+import { X } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { cn } from '../../lib/cn';
 import { NAP } from '../../content/nap';
+import { gallery } from '../../content/gallery';
+
+const MAX_TOTAL_BYTES = 10 * 1024 * 1024; // 10 MB total limit
 
 const quoteSchema = z.object({
   name: z.string().min(2, 'Please enter your full name'),
@@ -12,17 +17,47 @@ const quoteSchema = z.object({
   email: z.string().email('Please enter a valid email').optional().or(z.literal('')),
   zip: z.string().min(2, 'Enter a ZIP code or city'),
   jobType: z.enum(['repair', 'trailer', 'truck', 'equipment', 'gate', 'brackets', 'fabrication', 'other']),
-  material: z.enum(['steel', 'aluminum', 'stainless', 'unsure']).optional(),
+  material: z.enum(['steel', 'aluminum', 'stainless', 'unsure']).optional().or(z.literal('')),
   urgency: z.enum(['emergency', 'this-week', 'this-month', 'flexible']),
   description: z.string().min(10, 'Please describe the job in at least a sentence'),
-  photos: z.any().optional(), // File handling is complex with Zod in browser, keeping it simple
   website: z.string().max(0, 'Bot detected').optional() // honeypot
 });
 
 type QuoteFormValues = z.infer<typeof quoteSchema>;
 
+const SUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${NAP.email}`;
+
+const SERVICE_TO_JOB_TYPE: Record<string, QuoteFormValues['jobType']> = {
+  'mobile-welding': 'repair',
+  'trailer-repair': 'trailer',
+  'truck-vehicle': 'truck',
+  'equipment-machinery': 'equipment',
+  'aluminum-welding': 'fabrication',
+  'stainless-steel': 'fabrication',
+  'custom-fabrication': 'fabrication',
+  'railings-gates': 'gate',
+  'cutting-drilling': 'other',
+  repair: 'repair',
+  trailer: 'trailer',
+  truck: 'truck',
+  equipment: 'equipment',
+  gate: 'gate',
+  brackets: 'brackets',
+  fabrication: 'fabrication',
+  other: 'other'
+};
+
 export function QuoteForm() {
+  const [searchParams] = useSearchParams();
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [errorMessage, setErrorMessage] = useState<string>('');
+  const [photos, setPhotos] = useState<File[]>([]);
+  const [photoError, setPhotoError] = useState<string>('');
+  const [isDragging, setIsDragging] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const initialJobType = SERVICE_TO_JOB_TYPE[searchParams.get('service') || ''];
+  const refProject = gallery.find((p) => p.id === searchParams.get('ref'));
 
   const {
     register,
@@ -32,17 +67,99 @@ export function QuoteForm() {
   } = useForm<QuoteFormValues>({
     resolver: zodResolver(quoteSchema),
     defaultValues: {
-      website: ''
+      website: '',
+      ...(initialJobType ? { jobType: initialJobType } : {}),
+      ...(refProject ? { description: `Looking for similar work to: ${refProject.title} (${refProject.descriptor}). ` } : {})
     }
   });
 
-  const onSubmit = async () => {
+  const photoPreviews = useMemo(
+    () => photos.map((file) => ({ file, url: URL.createObjectURL(file) })),
+    [photos]
+  );
+
+  useEffect(() => {
+    return () => {
+      photoPreviews.forEach((p) => URL.revokeObjectURL(p.url));
+    };
+  }, [photoPreviews]);
+
+  const addFiles = (incoming: FileList | File[]) => {
+    setPhotoError('');
+    const allowed = Array.from(incoming).filter(
+      (f) => f.type === 'image/jpeg' || f.type === 'image/png' || f.type === 'image/webp'
+    );
+    if (allowed.length < incoming.length) {
+      setPhotoError('Only JPG, PNG, or WebP images are supported.');
+    }
+    const next = [...photos, ...allowed];
+    const totalBytes = next.reduce((sum, f) => sum + f.size, 0);
+    if (totalBytes > MAX_TOTAL_BYTES) {
+      setPhotoError('Total photo size cannot exceed 10MB.');
+      return;
+    }
+    setPhotos(next);
+  };
+
+  const removePhoto = (index: number) => {
+    setPhotos((prev) => prev.filter((_, i) => i !== index));
+    setPhotoError('');
+  };
+
+  const onSubmit = async (data: QuoteFormValues) => {
+    // Honeypot check
+    if (data.website) {
+      setStatus('success');
+      return;
+    }
+
     setStatus('submitting');
+    setErrorMessage('');
+
     try {
-      // Mock submission
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      const formData = new FormData();
+      formData.append('Name', data.name);
+      formData.append('Phone', data.phone);
+      formData.append('Email', data.email || 'Not provided');
+      formData.append('ZIP / City', data.zip);
+      formData.append('Job Type', data.jobType);
+      formData.append('Material', data.material || 'Not specified');
+      formData.append('Urgency', data.urgency);
+      formData.append('Job Description', data.description);
+
+      formData.append('_subject', `Exact Welds Quote Request — ${data.name} (${data.jobType})`);
+      formData.append('_template', 'table');
+      formData.append('_captcha', 'false');
+      formData.append('_honey', data.website || '');
+      if (data.email) {
+        formData.append('_replyto', data.email);
+      }
+
+      photos.forEach((file, idx) => {
+        formData.append(`photo_${idx + 1}`, file, file.name);
+      });
+
+      const response = await fetch(SUBMIT_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json'
+        },
+        body: formData
+      });
+
+      const result = await response.json().catch(() => null);
+
+      if (!response.ok || (result && result.success === 'false')) {
+        throw new Error(result?.message || 'Submission failed');
+      }
+
       setStatus('success');
     } catch (err) {
+      setErrorMessage(
+        err instanceof Error && err.message
+          ? err.message
+          : 'There was a problem sending your request.'
+      );
       setStatus('error');
     }
   };
@@ -81,7 +198,13 @@ export function QuoteForm() {
       {status === 'error' && (
         <div className="bg-danger/10 border-l-4 border-danger p-4 mb-6">
           <p className="text-danger font-semibold">There was a problem sending your request.</p>
-          <button onClick={() => setStatus('idle')} className="text-sm underline mt-1">Try again</button>
+          {errorMessage && <p className="text-sm text-on-surface-variant mt-1">{errorMessage}</p>}
+          <p className="text-sm text-on-surface-variant mt-2">
+            You can also email{' '}
+            <a href={`mailto:${NAP.email}`} className="underline text-primary">{NAP.email}</a>{' '}
+            or call <a href={`tel:${NAP.phoneE164}`} className="underline text-primary">{NAP.phone}</a>.
+          </p>
+          <button type="button" onClick={() => setStatus('idle')} className="text-sm underline mt-2">Try again</button>
         </div>
       )}
 
@@ -229,7 +352,28 @@ export function QuoteForm() {
 
         <div className="flex flex-col gap-2">
           <label className="text-label">JOB SITE PHOTOS</label>
-          <div className="border-2 border-dashed border-outline-variant bg-surface-container-low p-8 text-center rounded-sm hover:border-primary transition-colors cursor-pointer">
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => fileInputRef.current?.click()}
+            onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && fileInputRef.current?.click()}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setIsDragging(true);
+            }}
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setIsDragging(false);
+              if (e.dataTransfer.files?.length) {
+                addFiles(e.dataTransfer.files);
+              }
+            }}
+            className={cn(
+              "border-2 border-dashed bg-surface-container-low p-8 text-center rounded-sm transition-colors cursor-pointer",
+              isDragging ? "border-primary bg-primary/5" : "border-outline-variant hover:border-primary"
+            )}
+          >
             <div className="w-12 h-12 mx-auto bg-surface-container-highest rounded-full flex items-center justify-center mb-4">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-on-surface-variant">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -238,9 +382,52 @@ export function QuoteForm() {
               </svg>
             </div>
             <p className="font-sans font-semibold text-on-background mb-1">Drop photos or tap to add</p>
-            <p className="text-label text-on-surface-muted">SUPPORT: JPG, PNG, MAX 10MB</p>
-            <input type="file" multiple accept="image/jpeg,image/png" className="hidden" />
+            <p className="text-label text-on-surface-muted">SUPPORT: JPG, PNG, WEBP — MAX 10MB TOTAL</p>
+            <input
+              ref={fileInputRef}
+              type="file"
+              multiple
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              onChange={(e) => {
+                if (e.target.files?.length) {
+                  addFiles(e.target.files);
+                  e.target.value = '';
+                }
+              }}
+            />
           </div>
+          {photoError && <span className="text-danger text-sm">{photoError}</span>}
+          {photoPreviews.length > 0 && (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-3">
+              {photoPreviews.map(({ file, url }, idx) => (
+                <div
+                  key={`${file.name}-${idx}`}
+                  className="relative group rounded-sm overflow-hidden border border-outline/60 bg-surface-container"
+                >
+                  <img
+                    src={url}
+                    alt={file.name}
+                    className="w-full h-24 object-cover"
+                  />
+                  <div className="px-2 py-1.5 flex items-center justify-between gap-1 bg-surface-container-lowest">
+                    <span className="truncate text-xs text-on-background">{file.name}</span>
+                    <span className="text-[11px] text-on-surface-muted shrink-0">
+                      {(file.size / 1024 / 1024).toFixed(1)}MB
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => removePhoto(idx)}
+                    className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-dark-panel/80 text-on-dark-panel hover:bg-danger flex items-center justify-center transition-colors"
+                    aria-label={`Remove ${file.name}`}
+                  >
+                    <X size={13} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="flex flex-col md:flex-row items-center justify-between gap-6 mt-4 pt-6 border-t border-outline-variant/30">

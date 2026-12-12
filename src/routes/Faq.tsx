@@ -30,8 +30,8 @@ export function Faq() {
               </h1>
             </div>
             <div className="bg-surface-container-low p-6 rounded-sm border-l-2 border-primary">
-              <div className="text-label text-on-surface-variant mb-1">LAST UPDATE</div>
-              <div className="mono-md text-primary">OCT 2024</div>
+              <div className="text-label text-on-surface-variant mb-1">UPDATED</div>
+              <div className="mono-md text-primary">2026</div>
             </div>
           </div>
         </section>
@@ -148,14 +148,14 @@ export function Faq() {
           <div className="max-w-3xl mx-auto px-6 lg:px-12">
             <span className="text-label text-primary block mb-4">TAKE THE NEXT STEP</span>
             <h2 className="display-xl uppercase mb-6">READY FOR TECHNICAL PRECISION?</h2>
-            <p className="body-lg text-on-surface-variant mb-12">
+            <p className="body-lg text-on-dark-panel/80 mb-12">
               Contact the experts at Exact Welds today for a detailed assessment of your industrial or custom project in Toledo.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
               <Link to="/quote" className={buttonVariants({ variant: 'primary' })}>
                 START YOUR QUOTE
               </Link>
-              <Link to="/work" className={buttonVariants({ variant: 'secondary' })}>
+              <Link to="/work" className={buttonVariants({ variant: 'outline-light' })}>
                 VIEW OUR WORK
               </Link>
             </div>

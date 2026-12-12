@@ -56,18 +56,21 @@ export function Footer() {
 
           {/* Column 4 */}
           <div className="flex flex-col gap-4">
-            <h3 className="text-label text-on-background">Legal</h3>
-            <nav className="flex flex-col gap-3" aria-label="Legal navigation">
-              {['Privacy Policy', 'Terms of Service', 'Accessibility'].map((item) => (
-                <Link
-                  key={item}
-                  to="#"
-                  className="body-sm text-on-surface-variant hover:text-primary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded-sm w-fit"
-                >
-                  {item}
-                </Link>
-              ))}
-            </nav>
+            <h3 className="text-label text-on-background">Service Area & Hours</h3>
+            <div className="flex flex-col gap-2">
+              <p className="body-sm text-on-surface-variant">
+                {NAP.cities.slice(0, 6).join(', ')} &amp; surrounding NW Ohio.
+              </p>
+              <p className="body-sm text-on-surface-variant">
+                {NAP.hours}
+              </p>
+              <Link
+                to="/quote"
+                className="body-sm font-semibold text-primary hover:text-primary-pressed transition-colors mt-1 w-fit"
+              >
+                Request a Free Quote &rarr;
+              </Link>
+            </div>
           </div>
         </div>
 

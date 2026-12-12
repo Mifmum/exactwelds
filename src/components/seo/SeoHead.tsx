@@ -12,8 +12,8 @@ interface SeoHeadProps {
 export function SeoHead({ 
   title, 
   description, 
-  canonical = 'https://exactwelds.com', 
-  ogImage,
+  canonical = 'https://exactwelds.net', 
+  ogImage = '/og-image.jpg',
   jsonLd 
 }: SeoHeadProps) {
   return (

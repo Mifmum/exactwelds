@@ -5,6 +5,7 @@ import { SeoHead } from '../components/seo/SeoHead';
 import { generatePersonSchema } from '../lib/schema';
 import { Card } from '../components/ui/Card';
 import { NAP } from '../content/nap';
+import aboutHeroImg from '../assets/gallery/img-about-hero.jpg';
 
 
 export function About() {
@@ -23,6 +24,16 @@ export function About() {
             <span className="text-on-background">MEET ZACK MILLER – </span>
             <span className="text-primary">OWNER OF EXACT WELDS</span>
           </h1>
+        </section>
+
+        {/* Hero Photo */}
+        <section className="w-full h-[400px] lg:h-[600px]">
+          <img
+            src={aboutHeroImg}
+            alt="Zack Miller welding structural steel"
+            className="w-full h-full object-cover"
+            loading="eager"
+          />
         </section>
 
         {/* Verified Authority */}
@@ -68,37 +79,37 @@ export function About() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
               <div className="lg:col-span-4">
                 <h2 className="display-lg uppercase mb-6">THE CODE I WORK BY</h2>
-                <p className="body-lg text-on-surface-variant">
-                  In this industry, your reputation is only as strong as your last weld. I operate on three core principles that define every project.
+                <p className="body-lg text-on-dark-panel/80">
+                  In this industry, your reputation is only as strong as your last weld. I operate on four core principles that define every project.
                 </p>
               </div>
               
               <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div className="bg-surface-container-lowest/5 p-8 rounded-sm border border-outline-variant/10">
+                <div className="bg-surface-container-lowest/5 p-8 rounded-sm border border-on-dark-panel/15">
                   <span className="mono-md text-primary block mb-4">01</span>
                   <h3 className="display-sm uppercase mb-4">ABSOLUTE QUALITY</h3>
-                  <p className="body-base text-on-surface-variant">
+                  <p className="body-base text-on-dark-panel/75">
                     We don't do "temporary fixes." If it's not structural, secure, and clean, it's not finished.
                   </p>
                 </div>
-                <div className="bg-surface-container-lowest/5 p-8 rounded-sm border border-outline-variant/10">
+                <div className="bg-surface-container-lowest/5 p-8 rounded-sm border border-on-dark-panel/15">
                   <span className="mono-md text-primary block mb-4">02</span>
                   <h3 className="display-sm uppercase mb-4">TOTAL HONESTY</h3>
-                  <p className="body-base text-on-surface-variant">
+                  <p className="body-base text-on-dark-panel/75">
                     Transparent pricing and realistic timelines. No hidden fees, no technical jargon to hide the truth.
                   </p>
                 </div>
-                <div className="bg-surface-container-lowest/5 p-8 rounded-sm border border-outline-variant/10">
+                <div className="bg-surface-container-lowest/5 p-8 rounded-sm border border-on-dark-panel/15">
                   <span className="mono-md text-primary block mb-4">03</span>
                   <h3 className="display-sm uppercase mb-4">SHOWING UP</h3>
-                  <p className="body-base text-on-surface-variant">
+                  <p className="body-base text-on-dark-panel/75">
                     When I say I'll be there at 8:00 AM, the rig is idling in your driveway at 7:55 AM.
                   </p>
                 </div>
-                <div className="bg-surface-container-lowest/5 p-8 rounded-sm border border-outline-variant/10">
+                <div className="bg-surface-container-lowest/5 p-8 rounded-sm border border-on-dark-panel/15">
                   <span className="mono-md text-primary block mb-4">04</span>
                   <h3 className="display-sm uppercase mb-4">STANDING BEHIND IT</h3>
-                  <p className="body-base text-on-surface-variant">
+                  <p className="body-base text-on-dark-panel/75">
                     If there's an issue with my work, I'm back on site to fix it. No questions asked.
                   </p>
                 </div>
@@ -170,7 +181,6 @@ export function About() {
           </div>
         </section>
       </main>
-// Final sync trigger 6
     </>
   );
 }

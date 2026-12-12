@@ -8,7 +8,12 @@ export function TrustBar() {
       <div className="w-full max-w-[1280px] mx-auto px-6 lg:px-12">
         <div className="flex flex-wrap items-center justify-center lg:justify-between py-4 lg:py-0 lg:h-14 gap-x-8 gap-y-4">
           
-          <a href="#" className="flex items-center gap-2 group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary rounded-sm">
+          <a
+            href="https://www.bbb.org/us/oh/toledo/profile/welding/exact-welds-mobile-welding-0422-211020886/customer-reviews"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary rounded-sm"
+          >
             <ShieldCheck size={18} className="text-primary" />
             <span className="text-label text-on-background group-hover:text-primary transition-colors">BBB Accredited Business</span>
           </a>

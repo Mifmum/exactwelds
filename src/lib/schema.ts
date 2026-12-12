@@ -1,5 +1,6 @@
 import { NAP } from '../content/nap';
 import { services } from '../content/services';
+import { gallery } from '../content/gallery';
 import { faqGroups } from '../content/faq';
 
 export function generateLocalBusinessSchema() {
@@ -7,9 +8,10 @@ export function generateLocalBusinessSchema() {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     "name": NAP.name,
+    "image": "https://exactwelds.net/og-image.jpg",
     "telephone": NAP.phoneE164,
     "email": NAP.email,
-    "url": "https://exactwelds.com",
+    "url": "https://exactwelds.net",
     "areaServed": NAP.cities.map(city => ({
       "@type": "City",
       "name": city,
@@ -83,6 +85,22 @@ export function generateFaqSchema() {
       "acceptedAnswer": {
         "@type": "Answer",
         "text": faq.answer
+      }
+    }))
+  };
+}
+
+export function generateWorkSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "itemListElement": gallery.map((project, index) => ({
+      "@type": "ListItem",
+      "position": index + 1,
+      "item": {
+        "@type": "CreativeWork",
+        "name": project.title,
+        "description": project.descriptor
       }
     }))
   };

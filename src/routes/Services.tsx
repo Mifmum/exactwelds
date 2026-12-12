@@ -4,6 +4,7 @@ import { Check } from 'lucide-react';
 import { SeoHead } from '../components/seo/SeoHead';
 import { generateServicesSchema } from '../lib/schema';
 import { buttonVariants } from '../components/ui/Button';
+import { Tag } from '../components/ui/Tag';
 import { services } from '../content/services';
 import { NAP } from '../content/nap';
 import { cn } from '../lib/cn';
@@ -92,15 +93,17 @@ export function Services() {
               const isEven = index % 2 === 0;
               return (
                 <section key={service.id} id={service.id} className="scroll-mt-32">
-                  <div className="max-w-3xl mx-auto flex flex-col items-center text-center">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div className={!isEven ? 'lg:order-2' : ''}>
+                      <Tag variant="primary" className="mb-6">SERVICE 0{index + 1}</Tag>
                       <h2 className="display-md uppercase mb-6">{service.title}</h2>
                       <p className="body-base text-on-surface-variant mb-8">
                         {service.description}
                       </p>
-                      
-                      <ul className="flex flex-col gap-4 mb-10 bg-surface-container-low p-6 rounded-sm w-full">
+
+                      <ul className="flex flex-col gap-4 mb-10 bg-surface-container-low p-6 rounded-sm">
                         {service.bullets.map((bullet, i) => (
-                          <li key={i} className="flex items-start justify-center gap-3">
+                          <li key={i} className="flex items-start gap-3">
                             <div className="mt-1 w-5 h-5 bg-primary/10 rounded-full flex items-center justify-center shrink-0">
                               <Check size={12} className="text-primary" />
                             </div>
@@ -112,6 +115,16 @@ export function Services() {
                       <Link to={`/quote?service=${service.id}`} className={buttonVariants({ variant: 'primary' })}>
                         GET A QUOTE FOR {service.title.split(' ')[0]}
                       </Link>
+                    </div>
+
+                    <div className={cn(!isEven ? 'lg:order-1' : '', 'overflow-hidden rounded-sm shadow-card border border-outline/40 bg-dark-panel group')}>
+                      <img
+                        src={service.image}
+                        alt={service.title}
+                        className="w-full h-[380px] lg:h-[500px] object-cover transition-transform duration-700 group-hover:scale-105"
+                        loading="lazy"
+                      />
+                    </div>
                   </div>
                 </section>
               );
