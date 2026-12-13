@@ -6,14 +6,15 @@ import { generateLocalBusinessSchema } from '../lib/schema';
 import { buttonVariants } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { SectionDivider } from '../components/layout/SectionDivider';
+import { siteConfig } from '../config/siteConfig';
 import qualityImg from '../assets/gallery/img-truck-vehicle.jpg';
 
 export function Reviews() {
   return (
     <>
       <SeoHead 
-        title="Verified Welding Reviews: Structural Repair & Fabrication | Exact Welds Toledo"
-        description="Read verified customer reviews for Exact Welds in Toledo, OH. Expert mobile welder providing structural repair, custom fabrication, and certified mobile welding services in Northwest Ohio."
+        title={siteConfig.seo.pages.reviews.title}
+        description={siteConfig.seo.pages.reviews.description}
         jsonLd={generateLocalBusinessSchema()} // Could add aggregateRating here later
       />
 
@@ -26,8 +27,8 @@ export function Reviews() {
                 <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
                   <ShieldCheck size={32} className="text-primary" />
                 </div>
-                <h2 className="display-sm uppercase mb-2">BBB ACCREDITED</h2>
-                <p className="text-label text-primary">MARCH 12, 2026</p>
+                <h2 className="display-sm uppercase mb-2">{siteConfig.credentials.bbbLabel.toUpperCase()}</h2>
+                <p className="text-label text-primary">{siteConfig.credentials.bbbAccreditedDisplay.toUpperCase()}</p>
               </div>
             </div>
             
@@ -37,16 +38,16 @@ export function Reviews() {
                 <span className="text-primary block">ON THE RECORD.</span>
               </h1>
               <p className="body-lg text-on-surface-variant mb-10 max-w-2xl">
-                Exact Welds became BBB Accredited in March 2026. We're collecting reviews from current customers now — check back, or be one of the first to leave yours.
+                {siteConfig.company.name} became {siteConfig.credentials.bbbLabel} in {siteConfig.credentials.bbbAccreditedMonthYear}. We're collecting reviews from current customers now — check back, or be one of the first to leave yours.
               </p>
               <div className="flex flex-wrap gap-4">
-                <a href="https://www.google.com/search?q=Exact+Welds#lrd=0x4fa24c4bc103f4db:0x1372ca3d541120dd,3,,,," target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: 'primary' })}>
+                <a href={siteConfig.social.googleReviews} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: 'primary' })}>
                   REVIEW US ON GOOGLE
                 </a>
-                <a href="https://www.facebook.com/exactwelds/reviews" target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: 'primary' })}>
+                <a href={siteConfig.social.facebookReviews} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: 'primary' })}>
                   REVIEW US ON FACEBOOK
                 </a>
-                <a href="https://www.bbb.org/us/oh/toledo/profile/welding/exact-welds-mobile-welding-0422-211020886/customer-reviews" target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: 'secondary' })}>
+                <a href={siteConfig.social.bbbReviews} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: 'secondary' })}>
                   REVIEW US ON BBB
                 </a>
               </div>
@@ -63,40 +64,24 @@ export function Reviews() {
             <Card className="bg-surface-container-low border-none shadow-none">
               <h3 className="display-sm uppercase mb-8">WHY CHOOSE US</h3>
               <ul className="flex flex-col gap-6">
-                <li className="flex gap-4">
-                  <div className="mt-1 w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center shrink-0">
-                    <Check size={14} className="text-primary" />
-                  </div>
-                  <div>
-                    <div className="text-label text-on-background mb-1">ON-TIME SERVICE</div>
-                    <div className="body-sm text-on-surface-variant">We respect your schedule.</div>
-                  </div>
-                </li>
-                <li className="flex gap-4">
-                  <div className="mt-1 w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center shrink-0">
-                    <Check size={14} className="text-primary" />
-                  </div>
-                  <div>
-                    <div className="text-label text-on-background mb-1">FAIR PRICING</div>
-                    <div className="body-sm text-on-surface-variant">No hidden fees, just honest work.</div>
-                  </div>
-                </li>
-                <li className="flex gap-4">
-                  <div className="mt-1 w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center shrink-0">
-                    <Check size={14} className="text-primary" />
-                  </div>
-                  <div>
-                    <div className="text-label text-on-background mb-1">LOCAL EXPERTS</div>
-                    <div className="body-sm text-on-surface-variant">A team that knows the community.</div>
-                  </div>
-                </li>
+                {siteConfig.whyChooseUs.map((item) => (
+                  <li key={item.title} className="flex gap-4">
+                    <div className="mt-1 w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center shrink-0">
+                      <Check size={14} className="text-primary" />
+                    </div>
+                    <div>
+                      <div className="text-label text-on-background mb-1">{item.title}</div>
+                      <div className="body-sm text-on-surface-variant">{item.description}</div>
+                    </div>
+                  </li>
+                ))}
               </ul>
             </Card>
 
             <div className="lg:col-span-2 relative rounded-sm overflow-hidden shadow-card">
               <img
                 src={qualityImg}
-                alt="Precision welding quality by Exact Welds"
+                alt={`Precision welding quality by ${siteConfig.company.name}`}
                 className="w-full h-full min-h-[320px] max-h-[460px] object-cover"
                 loading="lazy"
               />

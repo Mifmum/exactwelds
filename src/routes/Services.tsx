@@ -5,8 +5,7 @@ import { SeoHead } from '../components/seo/SeoHead';
 import { generateServicesSchema } from '../lib/schema';
 import { buttonVariants } from '../components/ui/Button';
 import { Tag } from '../components/ui/Tag';
-import { services } from '../content/services';
-import { NAP } from '../content/nap';
+import { siteConfig } from '../config/siteConfig';
 import { cn } from '../lib/cn';
 
 export function Services() {
@@ -28,8 +27,8 @@ export function Services() {
   return (
     <>
       <SeoHead 
-        title="Expert Mobile Welding Services in Toledo | Structural Repair & Custom Fabrication | Exact Welds"
-        description="Exact Welds provides expert mobile welding services in Toledo, OH. Specializing in structural repair, custom fabrication, trailer repair, and more. Certified metal work in Northwest Ohio."
+        title={siteConfig.seo.pages.services.title}
+        description={siteConfig.seo.pages.services.description}
         jsonLd={generateServicesSchema()}
       />
 
@@ -49,7 +48,7 @@ export function Services() {
                 Structural Mastery.
               </h1>
               <p className="body-lg text-on-surface-variant max-w-xl mx-auto mb-12">
-                Toledo's elite mobile welding firm. We specialize in complex metallurgical challenges, from critical structural repairs to high-purity sanitary fabrication.
+                {siteConfig.company.servicesHeroIntro}
               </p>
               
               {/* Technical Hotline Component */}
@@ -59,7 +58,7 @@ export function Services() {
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l2.27-2.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
                   </div>
                   <div>
-                    <a href={`tel:${NAP.phoneE164}`} className="mono-lg text-on-background hover:text-primary transition-colors">{NAP.phone}</a>
+                    <a href={`tel:${siteConfig.contact.phoneE164}`} className="mono-lg text-on-background hover:text-primary transition-colors">{siteConfig.contact.phone}</a>
                   </div>
                 </div>
                 <div className="hidden sm:block w-px h-10 bg-outline-variant" />
@@ -74,7 +73,7 @@ export function Services() {
         {/* Sticky Service Anchor Bar */}
         <nav className="sticky top-[72px] z-30 bg-background/95 backdrop-blur-md border-b border-outline-variant/30 hidden lg:block overflow-x-auto scrollbar-hide" aria-label="Service quick links">
           <div className="max-w-[1280px] mx-auto px-12 flex items-center justify-center gap-1">
-            {services.map((service) => (
+            {siteConfig.services.map((service) => (
               <a 
                 key={service.id}
                 href={`#${service.id}`}
@@ -89,7 +88,7 @@ export function Services() {
         {/* Services List Content */}
         <div className="max-w-[1280px] mx-auto px-6 lg:px-12 py-20 lg:py-32">
           <div className="flex flex-col gap-32">
-            {services.map((service, index) => {
+            {siteConfig.services.map((service, index) => {
               const isEven = index % 2 === 0;
               return (
                 <section key={service.id} id={service.id} className="scroll-mt-32">
@@ -137,8 +136,8 @@ export function Services() {
                 Our master welders handle everything from delicate technical repairs to massive structural projects. Call our shop for a custom technical assessment.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
-                <a href={`tel:${NAP.phoneE164}`} className="bg-surface-container-lowest text-on-background font-sans font-bold uppercase tracking-wide h-14 px-8 flex items-center justify-center rounded-sm shadow-card hover:shadow-raised transition-all">
-                  {NAP.phone}
+                <a href={`tel:${siteConfig.contact.phoneE164}`} className="bg-surface-container-lowest text-on-background font-sans font-bold uppercase tracking-wide h-14 px-8 flex items-center justify-center rounded-sm shadow-card hover:shadow-raised transition-all">
+                  {siteConfig.contact.phone}
                 </a>
                 <Link to="/quote" className={buttonVariants({ variant: 'secondary' })}>
                   SEND TECHNICAL FILES

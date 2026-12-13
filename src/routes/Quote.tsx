@@ -3,15 +3,15 @@ import { Phone, MapPin, Clock, ShieldCheck } from 'lucide-react';
 import { SeoHead } from '../components/seo/SeoHead';
 import { QuoteForm } from '../components/forms/QuoteForm';
 import { Card } from '../components/ui/Card';
-import { NAP } from '../content/nap';
+import { siteConfig } from '../config/siteConfig';
 import quoteFeatureImg from '../assets/gallery/img-damaged-bumper.jpg';
 
 export function Quote() {
   return (
     <>
       <SeoHead
-        title="Request a Free Welding Quote | Structural Repair & Custom Fabrication | Exact Welds Toledo"
-        description="Get a free quote for structural repair, custom fabrication, or mobile welding services in Toledo, OH. Expert mobile welders available. Fast responses."
+        title={siteConfig.seo.pages.quote.title}
+        description={siteConfig.seo.pages.quote.description}
       />
 
       <main className="pb-24 lg:pb-0 pt-[72px] bg-surface-container-low min-h-screen">
@@ -32,7 +32,7 @@ export function Quote() {
               <Card className="border-none shadow-none bg-surface-container-lowest">
                 <h2 className="display-sm uppercase mb-2">GET A FREE WELDING QUOTE</h2>
                 <p className="body-base text-on-surface-variant">
-                  Most quotes come back within 24 hours.
+                  Most quotes come back within {siteConfig.quoteForm.responseTimeText}.
                 </p>
               </Card>
 
@@ -42,8 +42,8 @@ export function Quote() {
                 </div>
                 <div>
                   <div className="text-label text-on-background mb-1">EMERGENCY OR QUESTIONS?</div>
-                  <a href={`tel:${NAP.phoneE164}`} className="display-sm text-on-background hover:text-primary transition-colors">
-                    {NAP.phone}
+                  <a href={`tel:${siteConfig.contact.phoneE164}`} className="display-sm text-on-background hover:text-primary transition-colors">
+                    {siteConfig.contact.phone}
                   </a>
                 </div>
               </Card>
@@ -52,12 +52,12 @@ export function Quote() {
                 <Card className="bg-surface-container-lowest p-6 flex flex-col items-center text-center">
                   <MapPin size={24} className="text-primary mb-4" />
                   <div className="text-label text-on-background mb-1">SERVICE AREA</div>
-                  <div className="body-sm text-on-surface-variant">Toledo & NW Ohio</div>
+                  <div className="body-sm text-on-surface-variant">{siteConfig.location.shortRegion}</div>
                 </Card>
                 <Card className="bg-surface-container-lowest p-6 flex flex-col items-center text-center">
                   <Clock size={24} className="text-primary mb-4" />
                   <div className="text-label text-on-background mb-1">SHOP HOURS</div>
-                  <div className="body-sm text-on-surface-variant">Mon-Fri: 7am - 6pm</div>
+                  <div className="body-sm text-on-surface-variant">{siteConfig.contact.shortHours}</div>
                 </Card>
               </div>
 
@@ -67,7 +67,7 @@ export function Quote() {
                 </div>
                 <div>
                   <div className="text-label text-on-background mb-1">CERTIFIED AUTHORITY</div>
-                  <div className="body-sm text-on-surface-variant">AWS CERTIFIED WELDER</div>
+                  <div className="body-sm text-on-surface-variant">{siteConfig.credentials.awsRoleBadge}</div>
                 </div>
               </Card>
 
@@ -78,29 +78,19 @@ export function Quote() {
                   <h3 className="text-label text-on-background">PRECISION CAPABILITIES</h3>
                 </div>
                 <div className="grid grid-cols-2 gap-y-6 gap-x-4">
-                  <div>
-                    <div className="text-label text-on-surface-variant mb-1">PROCEDURES</div>
-                    <div className="mono-sm text-on-background">MIG / Stick</div>
-                  </div>
-                  <div>
-                    <div className="text-label text-on-surface-variant mb-1">COMPLIANCE</div>
-                    <div className="mono-sm text-on-background">ASTM Certified</div>
-                  </div>
-                  <div>
-                    <div className="text-label text-on-surface-variant mb-1">MAX THICKNESS</div>
-                    <div className="mono-sm text-on-background">2.5&quot; Plate</div>
-                  </div>
-                  <div>
-                    <div className="text-label text-on-surface-variant mb-1">MOBILITY</div>
-                    <div className="mono-sm text-on-background">Full Field Unit</div>
-                  </div>
+                  {siteConfig.capabilities.map((cap) => (
+                    <div key={cap.label}>
+                      <div className="text-label text-on-surface-variant mb-1">{cap.label}</div>
+                      <div className="mono-sm text-on-background">{cap.value}</div>
+                    </div>
+                  ))}
                 </div>
               </div>
 
               <div className="relative rounded-sm overflow-hidden shadow-card h-64">
                 <img
                   src={quoteFeatureImg}
-                  alt="Structural steel weld repair by Exact Welds"
+                  alt={`Structural steel weld repair by ${siteConfig.company.name}`}
                   className="w-full h-full object-cover"
                   loading="lazy"
                 />

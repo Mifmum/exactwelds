@@ -1,5 +1,6 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
+import { siteConfig } from '../../config/siteConfig';
 
 interface SeoHeadProps {
   title: string;
@@ -12,15 +13,15 @@ interface SeoHeadProps {
 export function SeoHead({ 
   title, 
   description, 
-  canonical = 'https://exactwelds.net', 
-  ogImage = '/og-image.jpg',
+  canonical = siteConfig.company.url, 
+  ogImage = siteConfig.company.ogImage,
   jsonLd 
 }: SeoHeadProps) {
   return (
     <Helmet>
       <title>{title}</title>
       <meta name="description" content={description} />
-      <meta name="keywords" content="mobile welding service, welder near me, Toledo welding, structural repair, fabrication, Northwest Ohio, Maumee welding, Perrysburg mobile welder, agricultural equipment repair, trailer welding repair, stainless steel welding Toledo, aluminum welding services, fix broken metal, welding repair, mobile welder, welding service near me, welders for hire, metal repair service" />
+      <meta name="keywords" content={siteConfig.seo.defaultKeywords} />
       
       <link rel="canonical" href={canonical} />
       

@@ -7,7 +7,7 @@ import { TrustBar } from '../components/layout/TrustBar';
 import { buttonVariants } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Tag as UiTag } from '../components/ui/Tag';
-import { NAP } from '../content/nap';
+import { siteConfig } from '../config/siteConfig';
 import { gallery } from '../content/gallery';
 import { cn } from '../lib/cn';
 
@@ -15,38 +15,11 @@ import heroImg from '../assets/gallery/hero.jpg';
 import residentialImg from '../assets/gallery/service-mobile-welding.jpg';
 import commercialImg from '../assets/gallery/img-about-hero.jpg';
 
-const coreServices = [
-  {
-    id: 'trailer-repair',
-    title: 'TRAILER REPAIR',
-    summary: 'Structural frame repairs, axle hangers, couplers, decks, and gate hinges for utility and heavy-haul trailers.'
-  },
-  {
-    id: 'truck-vehicle',
-    title: 'TRUCK & VEHICLE BODY',
-    summary: 'Bumper and chassis reinforcement, custom propane/tool racks, and DOT-ready fleet body repairs.'
-  },
-  {
-    id: 'equipment-machinery',
-    title: 'EQUIPMENT & MACHINERY',
-    summary: 'On-site crack repair, wear plates, and bucket reinforcement for skid steers, excavators, and farm equipment.'
-  },
-  {
-    id: 'aluminum-welding',
-    title: 'ALUMINUM & STAINLESS',
-    summary: 'Clean aluminum and stainless welding for marine components, utility bodies, commercial kitchens, and tanks.'
-  },
-  {
-    id: 'railings-gates',
-    title: 'RAILINGS & GATES',
-    summary: 'OSHA-compliant industrial handrails, security gates, and residential ironwork built to last.'
-  },
-  {
-    id: 'custom-fabrication',
-    title: 'CUSTOM FABRICATION',
-    summary: 'Heavy brackets, mounts, dock hardware, and one-off metal assemblies built straight from your specs.'
-  }
-];
+const valuePropIcons = {
+  truck: Truck,
+  shield: ShieldCheck,
+  tag: Tag,
+} as const;
 
 export function Home() {
   const featuredWork = gallery.slice(0, 3);
@@ -54,8 +27,8 @@ export function Home() {
   return (
     <>
       <SeoHead
-        title="Welders Near Me in Toledo & NW Ohio | Exact Welds Mobile Welding"
-        description="Looking for professional welders near me? Exact Welds provides mobile welding repair, custom fabrication, and structural steel services across Toledo, Northwest Ohio. Free quotes, call 567-298-2593."
+        title={siteConfig.seo.pages.home.title}
+        description={siteConfig.seo.pages.home.description}
         jsonLd={generateLocalBusinessSchema()}
       />
 
@@ -66,21 +39,21 @@ export function Home() {
             <div className="flex flex-col gap-7">
               <div className="inline-flex items-center gap-2.5 w-fit bg-surface-container px-3.5 py-1.5 rounded-sm border border-outline/60">
                 <span className="w-2 h-2 rounded-full bg-primary" />
-                <span className="text-label text-on-background">AWS CERTIFIED • TOLEDO & NW OHIO</span>
+                <span className="text-label text-on-background">{siteConfig.company.heroBadge}</span>
               </div>
               <h1 className="display-xl lg:display-2xl uppercase">
-                <span className="text-on-background block">MOBILE WELDING IN TOLEDO &</span>
-                <span className="text-primary block">NORTHWEST OHIO</span>
+                <span className="text-on-background block">{siteConfig.company.heroHeadlineLine1}</span>
+                <span className="text-primary block">{siteConfig.company.heroHeadlineLine2}</span>
               </h1>
               <p className="body-lg text-on-surface-variant max-w-xl">
-                Repair, fabrication, and custom metalwork — we bring the shop to you. Industrial-grade structural welds delivered right to your driveway, yard, or job site.
+                {siteConfig.company.heroSubheadline}
               </p>
               <div className="flex flex-col sm:flex-row gap-4 pt-1">
                 <Link to="/quote" className={buttonVariants({ variant: 'primary' })}>
                   GET A FREE QUOTE
                 </Link>
-                <a href={`tel:${NAP.phoneE164}`} className={buttonVariants({ variant: 'secondary' })}>
-                  CALL {NAP.phone}
+                <a href={`tel:${siteConfig.contact.phoneE164}`} className={buttonVariants({ variant: 'secondary' })}>
+                  CALL {siteConfig.contact.phone}
                 </a>
               </div>
             </div>
@@ -97,7 +70,7 @@ export function Home() {
                 </div>
                 <div>
                   <div className="text-label text-on-surface-variant">SERVICE TYPE</div>
-                  <div className="font-sans font-bold text-on-background uppercase tracking-wide">FULLY MOBILE RIG</div>
+                  <div className="font-sans font-bold text-on-background uppercase tracking-wide">{siteConfig.company.serviceTypeLabel}</div>
                 </div>
               </div>
             </div>
@@ -110,27 +83,18 @@ export function Home() {
         <section className="py-20 lg:py-28 bg-surface-container">
           <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              <Card className="border border-outline/40">
-                <Truck className="text-primary mb-6" size={32} />
-                <h3 className="display-sm uppercase mb-4">WE COME TO YOU</h3>
-                <p className="body-base text-on-surface-variant">
-                  No need to haul heavy trailers or equipment. We bring full shop welding capabilities directly to your site, with emergency response available.
-                </p>
-              </Card>
-              <Card className="border border-outline/40">
-                <ShieldCheck className="text-primary mb-6" size={32} />
-                <h3 className="display-sm uppercase mb-4">BUILT TO LAST</h3>
-                <p className="body-base text-on-surface-variant">
-                  AWS-certified structural welds that hold up under real loads. We prep to bare metal and weld for penetration — never quick patches.
-                </p>
-              </Card>
-              <Card className="border border-outline/40">
-                <Tag className="text-primary mb-6" size={32} />
-                <h3 className="display-sm uppercase mb-4">HONEST PRICING</h3>
-                <p className="body-base text-on-surface-variant">
-                  Clear upfront estimates and no hidden fees. Send a quick photo of the job and get a straight quote back within 24 hours.
-                </p>
-              </Card>
+              {siteConfig.valueProps.map((prop) => {
+                const Icon = valuePropIcons[prop.icon];
+                return (
+                  <Card key={prop.title} className="border border-outline/40">
+                    <Icon className="text-primary mb-6" size={32} />
+                    <h3 className="display-sm uppercase mb-4">{prop.title}</h3>
+                    <p className="body-base text-on-surface-variant">
+                      {prop.description}
+                    </p>
+                  </Card>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -143,13 +107,13 @@ export function Home() {
               <h2 className="display-lg uppercase">PRECISION SERVICES</h2>
             </div>
             <Link to="/services" className="inline-flex items-center gap-2 font-sans font-bold text-sm uppercase tracking-wider text-primary hover:text-primary-pressed transition-colors">
-              VIEW ALL 9 SERVICES
+              VIEW ALL {siteConfig.services.length} SERVICES
               <ArrowRight size={16} />
             </Link>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {coreServices.map((svc) => (
+            {siteConfig.coreServices.map((svc) => (
               <Link key={svc.id} to={`/services#${svc.id}`} className="block group">
                 <Card interactive className="h-full flex flex-col border border-outline/50">
                   <div className="flex items-center justify-between mb-4">
@@ -237,7 +201,7 @@ export function Home() {
               <div className="absolute bottom-5 left-5 right-5 bg-surface-container-lowest p-7 shadow-raised rounded-sm">
                 <h3 className="display-sm uppercase mb-3">HOMEOWNERS AND DIYERS</h3>
                 <p className="body-base text-on-surface-variant mb-5">
-                  Need a trailer tongue reinforced, mower deck patched, or fence gate repaired? No job is too small for our mobile shop.
+                  {siteConfig.company.residentialAudienceCopy}
                 </p>
                 <Link to="/services" className={buttonVariants({ variant: 'tertiary' })}>
                   RESIDENTIAL SUPPORT
@@ -256,7 +220,7 @@ export function Home() {
               <div className="absolute bottom-5 left-5 right-5 bg-surface-container-lowest p-7 shadow-raised rounded-sm">
                 <h3 className="display-sm uppercase mb-3">COMMERCIAL AND INDUSTRIAL</h3>
                 <p className="body-base text-on-surface-variant mb-5">
-                  Fleet maintenance, heavy equipment repairs, OSHA handrails, and structural site work for NW Ohio businesses.
+                  {siteConfig.company.commercialAudienceCopy}
                 </p>
                 <Link to="/work" className={buttonVariants({ variant: 'tertiary' })}>
                   VIEW OUR WORK
@@ -269,15 +233,15 @@ export function Home() {
         {/* Proof Block - Dark Panel */}
         <section className="bg-dark-panel py-20 lg:py-28 text-on-dark-panel">
           <div className="max-w-4xl mx-auto px-6 lg:px-12 text-center">
-            <span className="text-label text-primary block mb-4">THE EXACT DIFFERENCE</span>
-            <h2 className="display-lg uppercase mb-6">BUILT ON TECHNICAL PRECISION</h2>
+            <span className="text-label text-primary block mb-4">{siteConfig.company.proofEyebrow}</span>
+            <h2 className="display-lg uppercase mb-6">{siteConfig.company.proofHeading}</h2>
             <p className="body-lg text-on-dark-panel/80 mb-10">
-              Founded by Zack Miller, Exact Welds is built on rigorous AWS structural standards and honest American craftsmanship. We don&apos;t just patch things up — we make sure every joint holds up to the job it was built for.
+              {siteConfig.company.proofBody}
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link to="/about" className={buttonVariants({ variant: 'outline-light' })}>
                 <ShieldCheck size={18} className="text-primary mr-2" />
-                MEET ZACK & CREDENTIALS
+                MEET {siteConfig.owner.firstName.toUpperCase()} & CREDENTIALS
               </Link>
               <Link to="/reviews" className={buttonVariants({ variant: 'primary' })}>
                 BBB ACCREDITED REVIEWS
@@ -300,8 +264,8 @@ export function Home() {
             </Link>
             <div className="flex flex-col items-center sm:items-start">
               <span className="text-label text-on-surface-variant mb-1">TALK TO A WELDER</span>
-              <a href={`tel:${NAP.phoneE164}`} className="mono-md text-on-background hover:text-primary transition-colors text-xl">
-                {NAP.phone}
+              <a href={`tel:${siteConfig.contact.phoneE164}`} className="mono-md text-on-background hover:text-primary transition-colors text-xl">
+                {siteConfig.contact.phone}
               </a>
             </div>
           </div>

@@ -1,47 +1,54 @@
-import { NAP } from '../content/nap';
-import { services } from '../content/services';
+import { siteConfig } from '../config/siteConfig';
 import { gallery } from '../content/gallery';
-import { faqGroups } from '../content/faq';
 
 export function generateLocalBusinessSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
-    "name": NAP.name,
-    "image": "https://exactwelds.net/og-image.jpg",
-    "telephone": NAP.phoneE164,
-    "email": NAP.email,
-    "url": "https://exactwelds.net",
-    "areaServed": NAP.cities.map(city => ({
-      "@type": "City",
-      "name": city,
-      "containedInPlace": {
-        "@type": "State",
-        "name": "Ohio"
-      }
-    })),
+    "name": siteConfig.company.name,
+    "image": `${siteConfig.company.url}${siteConfig.company.ogImage}`,
+    "telephone": siteConfig.contact.phoneE164,
+    "email": siteConfig.contact.email,
+    "url": siteConfig.company.url,
+    "areaServed": siteConfig.location.cities.map(entry => {
+      const [cityName, stateAbbr] = entry.split(',').map(s => s.trim());
+      const stateName =
+        stateAbbr === 'MI'
+          ? 'Michigan'
+          : stateAbbr === 'OH'
+            ? 'Ohio'
+            : siteConfig.location.state;
+      return {
+        "@type": "City",
+        "name": cityName,
+        "containedInPlace": {
+          "@type": "State",
+          "name": stateName
+        }
+      };
+    }),
     "address": {
       "@type": "PostalAddress",
-      "addressLocality": "Toledo",
-      "addressRegion": "OH",
-      "addressCountry": "US"
+      "addressLocality": siteConfig.location.city,
+      "addressRegion": siteConfig.location.stateCode,
+      "addressCountry": siteConfig.location.country
     },
     "geo": {
       "@type": "GeoCoordinates",
-      "latitude": 41.6528,
-      "longitude": -83.5379
+      "latitude": siteConfig.location.geo.latitude,
+      "longitude": siteConfig.location.geo.longitude
     },
-    "priceRange": "$$",
+    "priceRange": siteConfig.company.priceRange,
     "openingHoursSpecification": [
       {
         "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-        "opens": "07:00",
-        "closes": "18:00"
+        "dayOfWeek": [...siteConfig.contact.openingHours.days],
+        "opens": siteConfig.contact.openingHours.opens,
+        "closes": siteConfig.contact.openingHours.closes
       }
     ],
     "sameAs": [
-      NAP.social.facebook
+      siteConfig.social.facebook
     ]
   };
 }
@@ -49,13 +56,13 @@ export function generateLocalBusinessSchema() {
 export function generateServicesSchema() {
   return {
     "@context": "https://schema.org",
-    "@graph": services.map(service => ({
+    "@graph": siteConfig.services.map(service => ({
       "@type": "Service",
       "name": service.title,
       "description": service.description,
       "provider": {
         "@type": "LocalBusiness",
-        "name": NAP.name
+        "name": siteConfig.company.name
       }
     }))
   };
@@ -65,17 +72,17 @@ export function generatePersonSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "Person",
-    "name": "Zack Miller",
-    "jobTitle": "Owner & Lead Welder",
+    "name": siteConfig.owner.fullName,
+    "jobTitle": siteConfig.owner.jobTitle,
     "worksFor": {
       "@type": "LocalBusiness",
-      "name": NAP.name
+      "name": siteConfig.company.name
     }
   };
 }
 
 export function generateFaqSchema() {
-  const allFaqs = faqGroups.flatMap(group => group.items);
+  const allFaqs = siteConfig.faq.groups.flatMap(group => group.items);
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -105,4 +112,3 @@ export function generateWorkSchema() {
     }))
   };
 }
-

@@ -5,15 +5,14 @@ import { Accordion } from '../components/ui/Accordion';
 import { Card } from '../components/ui/Card';
 import { buttonVariants } from '../components/ui/Button';
 import { Link } from 'react-router-dom';
-import { NAP } from '../content/nap';
-import { faqGroups } from '../content/faq';
+import { siteConfig } from '../config/siteConfig';
 
 export function Faq() {
   return (
     <>
       <SeoHead 
-        title="Welding FAQ - Expert Mobile Welder Toledo | Structural Repair & Custom Fabrication"
-        description="Frequently asked questions answered by expert mobile welders at Exact Welds, Toledo. Info on structural repair, custom fabrication, service areas, and mobile welding services in Northwest Ohio."
+        title={siteConfig.seo.pages.faq.title}
+        description={siteConfig.seo.pages.faq.description}
         jsonLd={generateFaqSchema()}
       />
 
@@ -31,7 +30,7 @@ export function Faq() {
             </div>
             <div className="bg-surface-container-low p-6 rounded-sm border-l-2 border-primary">
               <div className="text-label text-on-surface-variant mb-1">UPDATED</div>
-              <div className="mono-md text-primary">2026</div>
+              <div className="mono-md text-primary">{siteConfig.faq.updatedYear}</div>
             </div>
           </div>
         </section>
@@ -51,8 +50,8 @@ export function Faq() {
                 
                 <div className="bg-surface-container-low p-6 rounded-sm">
                   <div className="text-label text-on-surface-variant mb-4">DIRECT SUPPORT</div>
-                  <a href={`tel:${NAP.phoneE164}`} className="mono-md text-on-background hover:text-primary transition-colors text-xl">
-                    {NAP.phone}
+                  <a href={`tel:${siteConfig.contact.phoneE164}`} className="mono-md text-on-background hover:text-primary transition-colors text-xl">
+                    {siteConfig.contact.phone}
                   </a>
                 </div>
               </div>
@@ -65,9 +64,9 @@ export function Faq() {
               <div id="capabilities" className="scroll-mt-32">
                 <div className="flex items-center gap-4 mb-12">
                   <div className="w-8 h-[2px] bg-outline-variant" />
-                  <h2 className="display-md uppercase">CAPABILITIES</h2>
+                  <h2 className="display-md uppercase">{siteConfig.faq.groups[0].title}</h2>
                 </div>
-                <Accordion items={faqGroups[0].items} defaultExpandedCount={3} />
+                <Accordion items={siteConfig.faq.groups[0].items} defaultExpandedCount={3} />
               </div>
 
               {/* Mid-page CTA */}
@@ -85,20 +84,15 @@ export function Faq() {
                   <h2 className="display-md uppercase">SERVICE AREA</h2>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <Card className="bg-surface-container-low border-none shadow-none">
-                    <div className="text-label text-primary mb-4">COVERAGE</div>
-                    <h3 className="display-sm uppercase mb-4">WHAT IS YOUR PRIMARY SERVICE RADIUS?</h3>
-                    <p className="body-base text-on-surface-variant">
-                      Exact Welds is based in Toledo, OH. Our primary service radius covers 50+ miles, including Maumee, Perrysburg, Oregon, and Sylvania.
-                    </p>
-                  </Card>
-                  <Card className="bg-surface-container-low border-none shadow-none">
-                    <div className="text-label text-primary mb-4">DISTANCE</div>
-                    <h3 className="display-sm uppercase mb-4">DO YOU TRAVEL OUTSIDE OF NORTHWEST OHIO?</h3>
-                    <p className="body-base text-on-surface-variant">
-                      For large-scale industrial projects, we provide services throughout Michigan and Indiana. Travel fees are calculated based on mileage from our Toledo headquarters.
-                    </p>
-                  </Card>
+                  {siteConfig.faq.serviceAreaCards.map((card) => (
+                    <Card key={card.eyebrow} className="bg-surface-container-low border-none shadow-none">
+                      <div className="text-label text-primary mb-4">{card.eyebrow}</div>
+                      <h3 className="display-sm uppercase mb-4">{card.question}</h3>
+                      <p className="body-base text-on-surface-variant">
+                        {card.answer}
+                      </p>
+                    </Card>
+                  ))}
                 </div>
               </div>
 
@@ -106,9 +100,9 @@ export function Faq() {
               <div id="pricing" className="scroll-mt-32">
                 <div className="flex items-center gap-4 mb-12">
                   <div className="w-8 h-[2px] bg-outline-variant" />
-                  <h2 className="display-md uppercase">PRICING</h2>
+                  <h2 className="display-md uppercase">{siteConfig.faq.groups[1].title}</h2>
                 </div>
-                <Accordion items={faqGroups[1].items} />
+                <Accordion items={siteConfig.faq.groups[1].items} />
               </div>
 
               {/* Scheduling */}
@@ -118,24 +112,14 @@ export function Faq() {
                   <h2 className="display-md uppercase">SCHEDULING</h2>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                  <Card className="border border-outline-variant/30 shadow-none">
-                    <h3 className="text-label text-on-background mb-4">LEAD TIMES</h3>
-                    <p className="body-sm text-on-surface-variant">
-                      Standard shop lead times are 7-10 business days for most fabrications.
-                    </p>
-                  </Card>
-                  <Card className="border border-outline-variant/30 shadow-none">
-                    <h3 className="text-label text-on-background mb-4">RUSH ORDERS</h3>
-                    <p className="body-sm text-on-surface-variant">
-                      Expedited service (48-hour turnaround) is available for critical manufacturing components.
-                    </p>
-                  </Card>
-                  <Card className="border border-outline-variant/30 shadow-none">
-                    <h3 className="text-label text-on-background mb-4">CONSULTATIONS</h3>
-                    <p className="body-sm text-on-surface-variant">
-                      Schedule a technical consultation at our Toledo facility via our online portal.
-                    </p>
-                  </Card>
+                  {siteConfig.faq.schedulingCards.map((card) => (
+                    <Card key={card.title} className="border border-outline-variant/30 shadow-none">
+                      <h3 className="text-label text-on-background mb-4">{card.title}</h3>
+                      <p className="body-sm text-on-surface-variant">
+                        {card.description}
+                      </p>
+                    </Card>
+                  ))}
                 </div>
               </div>
 
@@ -149,7 +133,7 @@ export function Faq() {
             <span className="text-label text-primary block mb-4">TAKE THE NEXT STEP</span>
             <h2 className="display-xl uppercase mb-6">READY FOR TECHNICAL PRECISION?</h2>
             <p className="body-lg text-on-dark-panel/80 mb-12">
-              Contact the experts at Exact Welds today for a detailed assessment of your industrial or custom project in Toledo.
+              {siteConfig.faq.ctaDescription}
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
               <Link to="/quote" className={buttonVariants({ variant: 'primary' })}>

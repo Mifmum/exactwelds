@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { cn } from '../../lib/cn';
 import { buttonVariants } from '../ui/Button';
+import { siteConfig } from '../../config/siteConfig';
 
 const navLinks = [
   { name: 'HOME', path: '/' },
@@ -48,9 +49,9 @@ export function Header() {
       )}
     >
       <div className="w-full max-w-[1280px] mx-auto px-6 lg:px-12 flex items-center justify-between">
-        <Link to="/" className="text-on-background focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary rounded-sm" aria-label="Exact Welds Home">
+        <Link to="/" className="text-on-background focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary rounded-sm" aria-label={`${siteConfig.company.name} Home`}>
           <span className="font-display font-black text-2xl tracking-wider uppercase">
-            Exact <span className="text-primary">Welds</span>
+            {siteConfig.company.nameFirst} <span className="text-primary">{siteConfig.company.nameAccent}</span>
           </span>
         </Link>
 
@@ -93,7 +94,7 @@ export function Header() {
           <div className="h-[72px] px-6 flex items-center justify-between border-b border-outline-variant/30">
             <Link to="/" className="text-on-background focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary rounded-sm">
               <span className="font-display font-black text-2xl tracking-wider uppercase">
-                Exact <span className="text-primary">Welds</span>
+                {siteConfig.company.nameFirst} <span className="text-primary">{siteConfig.company.nameAccent}</span>
               </span>
             </Link>
             <button

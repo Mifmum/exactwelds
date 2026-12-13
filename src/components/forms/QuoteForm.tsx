@@ -6,46 +6,41 @@ import * as z from 'zod';
 import { X } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { cn } from '../../lib/cn';
-import { NAP } from '../../content/nap';
+import { siteConfig } from '../../config/siteConfig';
 import { gallery } from '../../content/gallery';
 
 const MAX_TOTAL_BYTES = 10 * 1024 * 1024; // 10 MB total limit
+
+const jobTypeValues = siteConfig.quoteForm.jobTypes.map((o) => o.value) as [
+  string,
+  ...string[],
+];
+const materialValues = siteConfig.quoteForm.materials.map((o) => o.value) as [
+  string,
+  ...string[],
+];
+const urgencyValues = siteConfig.quoteForm.urgencyOptions.map((o) => o.value) as [
+  string,
+  ...string[],
+];
 
 const quoteSchema = z.object({
   name: z.string().min(2, 'Please enter your full name'),
   phone: z.string().regex(/^\(\d{3}\) \d{3}-\d{4}$/, 'Please enter a valid phone number'),
   email: z.string().email('Please enter a valid email').optional().or(z.literal('')),
   zip: z.string().min(2, 'Enter a ZIP code or city'),
-  jobType: z.enum(['repair', 'trailer', 'truck', 'equipment', 'gate', 'brackets', 'fabrication', 'other']),
-  material: z.enum(['steel', 'aluminum', 'stainless', 'unsure']).optional().or(z.literal('')),
-  urgency: z.enum(['emergency', 'this-week', 'this-month', 'flexible']),
+  jobType: z.enum(jobTypeValues),
+  material: z.enum(materialValues).optional().or(z.literal('')),
+  urgency: z.enum(urgencyValues),
   description: z.string().min(10, 'Please describe the job in at least a sentence'),
   website: z.string().max(0, 'Bot detected').optional() // honeypot
 });
 
 type QuoteFormValues = z.infer<typeof quoteSchema>;
 
-const SUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${NAP.email}`;
-
-const SERVICE_TO_JOB_TYPE: Record<string, QuoteFormValues['jobType']> = {
-  'mobile-welding': 'repair',
-  'trailer-repair': 'trailer',
-  'truck-vehicle': 'truck',
-  'equipment-machinery': 'equipment',
-  'aluminum-welding': 'fabrication',
-  'stainless-steel': 'fabrication',
-  'custom-fabrication': 'fabrication',
-  'railings-gates': 'gate',
-  'cutting-drilling': 'other',
-  repair: 'repair',
-  trailer: 'trailer',
-  truck: 'truck',
-  equipment: 'equipment',
-  gate: 'gate',
-  brackets: 'brackets',
-  fabrication: 'fabrication',
-  other: 'other'
-};
+const SUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${siteConfig.contact.email}`;
+const SERVICE_TO_JOB_TYPE: Record<string, QuoteFormValues['jobType']> =
+  siteConfig.quoteForm.serviceToJobType;
 
 export function QuoteForm() {
   const [searchParams] = useSearchParams();
@@ -127,7 +122,7 @@ export function QuoteForm() {
       formData.append('Urgency', data.urgency);
       formData.append('Job Description', data.description);
 
-      formData.append('_subject', `Exact Welds Quote Request — ${data.name} (${data.jobType})`);
+      formData.append('_subject', `${siteConfig.quoteForm.emailSubjectPrefix} — ${data.name} (${data.jobType})`);
       formData.append('_template', 'table');
       formData.append('_captcha', 'false');
       formData.append('_honey', data.website || '');
@@ -184,9 +179,9 @@ export function QuoteForm() {
             <polyline points="20 6 9 17 4 12"></polyline>
           </svg>
         </div>
-        <h2 className="display-sm uppercase mb-4">THANKS - ZACK WILL BE IN TOUCH WITHIN 24 HOURS</h2>
+        <h2 className="display-sm uppercase mb-4">THANKS - {siteConfig.owner.firstName.toUpperCase()} WILL BE IN TOUCH WITHIN {siteConfig.quoteForm.responseTimeText.toUpperCase()}</h2>
         <p className="body-base text-on-surface-variant mb-8">
-          If you need immediate assistance, call <a href={`tel:${NAP.phoneE164}`} className="mono-md text-primary">{NAP.phone}</a>.
+          If you need immediate assistance, call <a href={`tel:${siteConfig.contact.phoneE164}`} className="mono-md text-primary">{siteConfig.contact.phone}</a>.
         </p>
         <Button onClick={() => window.location.href = '/'} variant="secondary">Back to Home</Button>
       </div>
@@ -201,8 +196,8 @@ export function QuoteForm() {
           {errorMessage && <p className="text-sm text-on-surface-variant mt-1">{errorMessage}</p>}
           <p className="text-sm text-on-surface-variant mt-2">
             You can also email{' '}
-            <a href={`mailto:${NAP.email}`} className="underline text-primary">{NAP.email}</a>{' '}
-            or call <a href={`tel:${NAP.phoneE164}`} className="underline text-primary">{NAP.phone}</a>.
+            <a href={`mailto:${siteConfig.contact.email}`} className="underline text-primary">{siteConfig.contact.email}</a>{' '}
+            or call <a href={`tel:${siteConfig.contact.phoneE164}`} className="underline text-primary">{siteConfig.contact.phone}</a>.
           </p>
           <button type="button" onClick={() => setStatus('idle')} className="text-sm underline mt-2">Try again</button>
         </div>
@@ -288,14 +283,9 @@ export function QuoteForm() {
               )}
             >
               <option value="">Select...</option>
-              <option value="repair">Repair</option>
-              <option value="trailer">Trailer repair</option>
-              <option value="truck">Truck/vehicle</option>
-              <option value="equipment">Equipment repair</option>
-              <option value="gate">Gate/railing/fence</option>
-              <option value="brackets">Brackets/mounts</option>
-              <option value="fabrication">Custom fabrication</option>
-              <option value="other">Other</option>
+              {siteConfig.quoteForm.jobTypes.map((opt) => (
+                <option key={opt.value} value={opt.value}>{opt.label}</option>
+              ))}
             </select>
             {errors.jobType && <span className="text-danger text-sm">{errors.jobType.message}</span>}
           </div>
@@ -308,10 +298,9 @@ export function QuoteForm() {
               className="bg-surface-container-lowest border-b border-outline focus:border-primary py-2 focus:outline-none focus:border-b-2 transition-colors appearance-none"
             >
               <option value="">Select...</option>
-              <option value="steel">Steel</option>
-              <option value="aluminum">Aluminum</option>
-              <option value="stainless">Stainless</option>
-              <option value="unsure">Not sure</option>
+              {siteConfig.quoteForm.materials.map((opt) => (
+                <option key={opt.value} value={opt.value}>{opt.label}</option>
+              ))}
             </select>
           </div>
 
@@ -326,10 +315,9 @@ export function QuoteForm() {
               )}
             >
               <option value="">Select...</option>
-              <option value="emergency">Emergency</option>
-              <option value="this-week">This week</option>
-              <option value="this-month">This month</option>
-              <option value="flexible">Flexible / Planning ahead</option>
+              {siteConfig.quoteForm.urgencyOptions.map((opt) => (
+                <option key={opt.value} value={opt.value}>{opt.label}</option>
+              ))}
             </select>
             {errors.urgency && <span className="text-danger text-sm">{errors.urgency.message}</span>}
           </div>

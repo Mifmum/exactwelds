@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck } from 'lucide-react';
-import { NAP } from '../../content/nap';
+import { siteConfig } from '../../config/siteConfig';
 
 export function Footer() {
   return (
@@ -11,14 +11,14 @@ export function Footer() {
           {/* Column 1 */}
           <div className="flex flex-col gap-4">
             <span className="font-display font-black text-2xl tracking-wider uppercase text-on-background">
-              Exact <span className="text-primary">Welds</span>
+              {siteConfig.company.nameFirst} <span className="text-primary">{siteConfig.company.nameAccent}</span>
             </span>
             <p className="body-sm text-on-surface-variant">
-              Technical precision and structural mastery. High-end welding solutions for industrial and architectural projects.
+              {siteConfig.company.tagline}
             </p>
             <div className="mt-2 flex items-center gap-2 text-on-background">
               <ShieldCheck size={20} className="text-primary" />
-              <span className="text-label">BBB Accredited</span>
+              <span className="text-label">{siteConfig.credentials.bbbLabel}</span>
             </div>
           </div>
 
@@ -42,14 +42,14 @@ export function Footer() {
           <div className="flex flex-col gap-4">
             <h3 className="text-label text-on-background">Contact</h3>
             <div className="flex flex-col gap-3">
-              <a href={`tel:${NAP.phoneE164}`} className="mono-md text-on-background hover:text-primary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded-sm w-fit">
-                {NAP.phone}
+              <a href={`tel:${siteConfig.contact.phoneE164}`} className="mono-md text-on-background hover:text-primary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded-sm w-fit">
+                {siteConfig.contact.phone}
               </a>
-              <a href={`mailto:${NAP.email}`} className="body-sm text-on-surface-variant hover:text-primary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded-sm w-fit">
-                {NAP.email}
+              <a href={`mailto:${siteConfig.contact.email}`} className="body-sm text-on-surface-variant hover:text-primary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded-sm w-fit">
+                {siteConfig.contact.email}
               </a>
               <p className="body-sm text-on-surface-variant">
-                {NAP.serviceArea}
+                {siteConfig.location.primaryRegion}
               </p>
             </div>
           </div>
@@ -59,10 +59,10 @@ export function Footer() {
             <h3 className="text-label text-on-background">Service Area & Hours</h3>
             <div className="flex flex-col gap-2">
               <p className="body-sm text-on-surface-variant">
-                {NAP.cities.slice(0, 6).join(', ')} &amp; surrounding NW Ohio.
+                {siteConfig.location.cities.slice(0, 6).join(', ')} &amp; surrounding {siteConfig.location.regionShortName} communities.
               </p>
               <p className="body-sm text-on-surface-variant">
-                {NAP.hours}
+                {siteConfig.contact.hours}
               </p>
               <Link
                 to="/quote"
@@ -77,12 +77,12 @@ export function Footer() {
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-outline-variant/30 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="body-sm text-on-surface-muted text-center md:text-left">
-            &copy; {new Date().getFullYear()} Exact Welds. All rights reserved.
+            &copy; {new Date().getFullYear()} {siteConfig.company.name}. All rights reserved.
           </p>
           <div className="flex items-center gap-4">
             <span className="inline-flex items-center px-3 py-1 rounded-full bg-surface-container-high text-label text-on-surface-variant">
               <span className="w-2 h-2 rounded-full bg-primary mr-2" />
-              Licensed & Insured
+              {siteConfig.company.licensedBadge}
             </span>
           </div>
         </div>

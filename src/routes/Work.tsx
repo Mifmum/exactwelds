@@ -6,6 +6,7 @@ import { generateWorkSchema } from '../lib/schema';
 import { buttonVariants } from '../components/ui/Button';
 import { Tag } from '../components/ui/Tag';
 import { gallery, type GalleryProject, type ProjectCategory } from '../content/gallery';
+import { siteConfig } from '../config/siteConfig';
 import { cn } from '../lib/cn';
 
 const categories: { id: 'all' | ProjectCategory; label: string }[] = [
@@ -162,8 +163,8 @@ export function Work() {
   return (
     <>
       <SeoHead
-        title="Our Work - Welding Portfolio | Structural Repair & Fabrication | Exact Welds Toledo"
-        description="Recent mobile welding, structural repair, and custom fabrication projects from Exact Welds across Toledo and Northwest Ohio. Trucks, trailers, marine skegs, equipment, and custom metalwork."
+        title={siteConfig.seo.pages.work.title}
+        description={siteConfig.seo.pages.work.description}
         jsonLd={generateWorkSchema()}
       />
 
@@ -179,7 +180,7 @@ export function Work() {
               </h1>
             </div>
             <p className="body-base text-on-surface-variant max-w-md">
-              Real field repairs, chassis rebuilds, and custom fabrications across Toledo and Northwest Ohio. Tap any project to inspect full uncropped welds and step-by-step build photos.
+              {siteConfig.company.workIntroCopy}
             </p>
           </div>
 
@@ -425,7 +426,7 @@ export function Work() {
                   <p className="body-sm text-on-surface-variant">{selectedProject.problem}</p>
                 </div>
                 <div>
-                  <h4 className="text-label text-primary mb-1.5">WHAT ZACK DID</h4>
+                  <h4 className="text-label text-primary mb-1.5">WHAT {siteConfig.owner.firstName.toUpperCase()} DID</h4>
                   <p className="body-sm text-on-surface-variant">{selectedProject.solution}</p>
                 </div>
                 <div>
